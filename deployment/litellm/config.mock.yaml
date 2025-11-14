@@ -1,0 +1,17 @@
+# Konfigurasi UJI: LiteLLM menjawab dengan `mock_response` tanpa menghubungi provider apa pun
+# (tanpa kredensial, tanpa biaya). Dipakai untuk memverifikasi jalur gateway → LiteLLM.
+model_list:
+  - model_name: rift-cloud
+    litellm_params:
+      model: openai/mock
+      api_key: mock-not-a-real-key
+      mock_response: "Ini jawaban tiruan dari LiteLLM (mock_response), bukan dari provider nyata."
+      input_cost_per_token: 0.000001
+      output_cost_per_token: 0.000002
+
+litellm_settings:
+  telemetry: false
+  set_verbose: false
+
+general_settings:
+  master_key: os.environ/LITELLM_MASTER_KEY

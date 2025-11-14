@@ -1,0 +1,25 @@
+[package]
+name = "rift-inference-adapter"
+description = "Unified local/cloud inference adapter (OpenAI-compatible HTTP, mock) for RIFT"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+rift-common.workspace = true
+async-trait.workspace = true
+futures-util.workspace = true
+reqwest.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tokio = { workspace = true, features = ["sync", "time"] }
+tracing.workspace = true
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["test-util", "io-util", "net"] }
+
+[lints]
+workspace = true

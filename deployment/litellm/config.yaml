@@ -1,0 +1,26 @@
+# LiteLLM Proxy — abstraksi provider cloud untuk RIFT.
+# Keputusan Local-vs-Cloud TIDAK dibuat di sini (itu tugas router Rust);
+# LiteLLM hanya menerjemahkan ke provider dan mengelola retry/timeout level deployment.
+#
+# Tidak ada kredensial di file ini: semua dibaca dari environment container
+# (OPENROUTER_API_KEY, LITELLM_MASTER_KEY, RIFT_OPENROUTER_MODEL).
+model_list:
+  - model_name: rift-cloud            # alias yang dirujuk configs/models.json (upstream_model)
+    litellm_params:
+      model: os.environ/RIFT_OPENROUTER_MODEL   # mis. openrouter/<vendor>/<model>
+      api_key: os.environ/OPENROUTER_API_KEY
+      timeout: 60
+      # Harga untuk perhitungan biaya LiteLLM (USD/token). Isi hanya jika diketahui;
+      # jika tidak, header x-litellm-response-cost tidak tersedia dan RIFT melaporkan "tidak tersedia".
+      # input_cost_per_token: 0.0000005
+      # output_cost_per_token: 0.0000015
+
+litellm_settings:
+  num_retries: 1            # retry level provider (RIFT membatasi total percobaan sendiri)
+  request_timeout: 60
+  drop_params: true         # buang parameter yang tidak didukung provider alih-alih error
+  telemetry: false
+  set_verbose: false
+
+general_settings:
+  master_key: os.environ/LITELLM_MASTER_KEY

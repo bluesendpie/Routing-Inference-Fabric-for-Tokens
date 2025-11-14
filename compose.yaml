@@ -1,0 +1,260 @@
+# RIFT — Docker Compose (Batch 2: Core, Cache & Hybrid Inference).
+#
+# Layanan:
+#   valkey  — exact cache (kompatibel protokol Redis, BSD-3), persisten (AOF)
+#   qdrant  — semantic cache (vektor), persisten
+#   gateway — Axum gateway; menunggu valkey & qdrant sehat (inferensi bersifat opsional)
+#   llama-cpu / llama-gpu — llama.cpp server (profil local-cpu / local-gpu, pilih salah satu)
+#   litellm — LiteLLM Proxy untuk provider cloud (profil cloud)
+#
+# Perintah:
+#   docker compose up -d valkey qdrant            # hanya infrastruktur cache
+#   docker compose up -d --build                  # seluruh stack
+#   docker compose --profile tools run --rm model-fetch   # unduh model embedding (sekali, ±470 MB)
+# Model embedding disimpan di ./models/fastembed, model GGUF di ./models/gguf (di luar Git & image).
+#   docker compose --profile local-cpu up -d llama-cpu     # butuh ./models/gguf/<RIFT_LLAMA_MODEL_FILE>
+#   docker compose --profile cloud up -d litellm            # butuh OPENROUTER_API_KEY & LITELLM_MASTER_KEY di .env
+#   RIFT_INFERENCE_ENABLED=true docker compose up -d gateway
+name: rift
+
+services:
+  valkey:
+    image: valkey/valkey:9.0.9-alpine3.25
+    command:
+      - valkey-server
+      - --appendonly
+      - "yes"
+      - --maxmemory
+      - 256mb
+      - --maxmemory-policy
+      - volatile-lru
+      - --save
+      - ""
+    volumes:
+      - valkey-data:/data
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 5s
+      timeout: 2s
+      retries: 10
+      start_period: 3s
+    mem_limit: 384m
+    cpus: 1.0
+    cap_drop: [ALL]
+    # Entrypoint berjalan sebagai root lalu turun ke user valkey (chown data, drop uid, kirim sinyal).
+    cap_add: [CHOWN, DAC_OVERRIDE, SETUID, SETGID, KILL]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+    networks: [rift-internal]
+    # Hanya untuk tes integrasi dari host; tidak dipublikasikan ke jaringan.
+    ports:
+      - "127.0.0.1:${RIFT_VALKEY_HOST_PORT:-6379}:6379"
+
+  qdrant:
+    image: qdrant/qdrant:v1.20.3-unprivileged
+    volumes:
+      - qdrant-data:/qdrant/storage
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c ':> /dev/tcp/127.0.0.1/6333' || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 5s
+    mem_limit: 1g
+    cpus: 2.0
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+    networks: [rift-internal]
+    ports:
+      - "127.0.0.1:${RIFT_QDRANT_HOST_PORT:-6333}:6333"
+
+  gateway:
+    build:
+      context: .
+      dockerfile: deployment/docker/gateway.Dockerfile
+    image: rift-gateway:dev
+    depends_on:
+      valkey:
+        condition: service_healthy
+      qdrant:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${RIFT_PORT:-8080}:8080"
+    environment:
+      RIFT_LOG: ${RIFT_LOG:-info}
+      RIFT_LOG_FORMAT: ${RIFT_LOG_FORMAT:-json}
+      RIFT_REQUEST_TIMEOUT_SECS: ${RIFT_REQUEST_TIMEOUT_SECS:-30}
+      RIFT_BODY_LIMIT_BYTES: ${RIFT_BODY_LIMIT_BYTES:-1048576}
+      RIFT_CACHE_ENABLED: ${RIFT_CACHE_ENABLED:-true}
+      RIFT_REDIS_URL: redis://valkey:6379
+      RIFT_QDRANT_URL: http://qdrant:6333
+      RIFT_SEMANTIC_CACHE_ENABLED: ${RIFT_SEMANTIC_CACHE_ENABLED:-true}
+      RIFT_SEMANTIC_THRESHOLD: ${RIFT_SEMANTIC_THRESHOLD:-0.96}
+      RIFT_EMBEDDING_MODEL: ${RIFT_EMBEDDING_MODEL:-paraphrase-multilingual-minilm-l12-v2}
+      RIFT_EMBEDDING_CACHE_DIR: /models/fastembed
+      RIFT_EMBEDDING_ALLOW_DOWNLOAD: "false"
+      RIFT_EMBEDDING_THREADS: ${RIFT_EMBEDDING_THREADS:-2}
+      RIFT_DEV_TENANT_ID: ${RIFT_DEV_TENANT_ID:-dev-local}
+      # --- Inferensi hibrida (Batch 2). Nonaktif secara default: miss cache -> 501. ---
+      RIFT_INFERENCE_ENABLED: ${RIFT_INFERENCE_ENABLED:-false}
+      RIFT_MODELS_FILE: /etc/rift/models.json
+      RIFT_LLAMA_URL: http://llama:8080
+      RIFT_LITELLM_URL: http://litellm:4000
+      RIFT_LITELLM_API_KEY: ${LITELLM_MASTER_KEY:-sk-rift-internal-dev-key}
+      RIFT_INFERENCE_TIMEOUT_MS: ${RIFT_INFERENCE_TIMEOUT_MS:-60000}
+      RIFT_LOCAL_MAX_CONCURRENT: ${RIFT_LOCAL_MAX_CONCURRENT:-1}
+      RIFT_TENANT_CLOUD_ALLOWED: ${RIFT_TENANT_CLOUD_ALLOWED:-true}
+      RIFT_SENSITIVE_TO_CLOUD: ${RIFT_SENSITIVE_TO_CLOUD:-false}
+      RIFT_PREFER_LOCAL_UP_TO: ${RIFT_PREFER_LOCAL_UP_TO:-medium}
+    volumes:
+      - ./models/fastembed:/models/fastembed:ro
+      - ./configs:/etc/rift:ro
+    mem_limit: 2g
+    cpus: 2.0
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+    networks: [rift-internal]
+
+  # ---- Runtime lokal: llama.cpp (image dipin dengan digest). Pilih SATU profil. ----
+  llama-cpu:
+    profiles: [local-cpu]
+    image: ghcr.io/ggml-org/llama.cpp:server-b13119@sha256:e8da32ac2b1806db0afa27c50874d474cd8576437e452da17173991540b4dd41
+    command:
+      - -m
+      - /models/gguf/${RIFT_LLAMA_MODEL_FILE:-stories260K.gguf}
+      - --alias
+      - rift-local
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8080"
+      - -c
+      - "${RIFT_LLAMA_CTX:-4096}"
+      - -t
+      - "${RIFT_LLAMA_THREADS:-6}"
+      - --parallel
+      - "1"
+      - --no-webui
+      - --metrics
+    volumes:
+      - ./models/gguf:/models/gguf:ro
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 30
+      start_period: 20s
+    mem_limit: ${RIFT_LLAMA_MEM_LIMIT:-5g}
+    cpus: ${RIFT_LLAMA_CPUS:-6}
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+    networks:
+      rift-internal:
+        aliases: [llama]
+
+  # GPU: BELUM dapat dipakai pada driver host 531.97 (image butuh CUDA >= 12.8 / driver >= 570).
+  # Lihat docs/STATUS.md (hasil verifikasi GPU). Aktifkan setelah driver NVIDIA diperbarui.
+  llama-gpu:
+    profiles: [local-gpu]
+    image: ghcr.io/ggml-org/llama.cpp:server-cuda12-b13119@sha256:69767ed034dd325226b3981e1ee5a4a54b74cc7de838b1142afc72eda444c061
+    command:
+      - -m
+      - /models/gguf/${RIFT_LLAMA_MODEL_FILE:-stories260K.gguf}
+      - --alias
+      - rift-local
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8080"
+      - -c
+      - "${RIFT_LLAMA_CTX:-4096}"
+      - --parallel
+      - "1"
+      - --no-webui
+      - --metrics
+      - -ngl
+      - "99"
+    volumes:
+      - ./models/gguf:/models/gguf:ro
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 30
+      start_period: 40s
+    mem_limit: ${RIFT_LLAMA_MEM_LIMIT:-5g}
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+    networks:
+      rift-internal:
+        aliases: [llama]
+
+  # ---- Provider cloud: LiteLLM Proxy (kredensial hanya dari environment). ----
+  litellm:
+    profiles: [cloud]
+    image: ghcr.io/berriai/litellm:main-v1.83.14-stable@sha256:c81eb79cd4333c6cfe374c0ec929110fd23f0ee5f7fd198855a6fbddc77b83ba
+    command: ["--config", "/app/config/${RIFT_LITELLM_CONFIG:-config.yaml}", "--port", "4000"]
+    environment:
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+      LITELLM_MASTER_KEY: ${LITELLM_MASTER_KEY:-sk-rift-internal-dev-key}
+      RIFT_OPENROUTER_MODEL: ${RIFT_OPENROUTER_MODEL:-openrouter/meta-llama/llama-3.3-70b-instruct:free}
+      LITELLM_TELEMETRY: "False"
+      DISABLE_SCHEMA_UPDATE: "True"
+    volumes:
+      - ./deployment/litellm:/app/config:ro
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:4000/health/liveliness', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 40s
+    mem_limit: 1536m
+    cpus: 1.0
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+    networks:
+      rift-internal:
+        aliases: [litellm]
+
+  # Pengunduh model satu kali (butuh internet). Profil `tools`: tidak ikut `up`.
+  model-fetch:
+    profiles: [tools]
+    image: rift-rust-dev:1.100.1
+    build:
+      context: deployment/docker
+      dockerfile: rust-dev.Dockerfile
+    working_dir: /src
+    command: ["cargo", "run", "--release", "-p", "rift-embedding-engine", "--example", "fetch_model", "--", "${RIFT_EMBEDDING_MODEL:-paraphrase-multilingual-minilm-l12-v2}", "/models/fastembed"]
+    volumes:
+      - .:/src
+      - rift-cargo-registry:/usr/local/cargo/registry
+      - rift-target:/target
+      - ./models/fastembed:/models/fastembed
+    environment:
+      CARGO_TARGET_DIR: /target
+    networks: [rift-internal]
+
+volumes:
+  valkey-data:
+  qdrant-data:
+  rift-cargo-registry:
+    external: true
+  rift-target:
+    external: true
+
+networks:
+  rift-internal:
+    driver: bridge

@@ -1,0 +1,29 @@
+{
+  "models": [
+    {
+      "id": "rift-local",
+      "provider": "llama.cpp",
+      "location": "local",
+      "backend": "llama",
+      "upstream_model": "rift-local",
+      "max_complexity": "medium",
+      "context_tokens": 4096,
+      "max_output_tokens": 1024,
+      "supports_streaming": true,
+      "resources": { "vram_mb": 3500, "ram_mb": 1500 },
+      "expected_latency_ms": 4000
+    },
+    {
+      "id": "rift-cloud",
+      "provider": "openrouter",
+      "location": "cloud",
+      "backend": "litellm",
+      "upstream_model": "rift-cloud",
+      "max_complexity": "high",
+      "context_tokens": 32768,
+      "max_output_tokens": 4096,
+      "supports_streaming": true,
+      "expected_latency_ms": 6000
+    }
+  ]
+}

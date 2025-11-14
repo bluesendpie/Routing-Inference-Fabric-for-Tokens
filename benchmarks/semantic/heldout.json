@@ -1,0 +1,299 @@
+{
+ "description": "Held-out: ditulis setelah threshold/guard awal dipilih dari dataset.json; tidak dipakai untuk tuning.",
+ "pairs": [
+  {
+   "category": "paraphrase",
+   "lang": "id",
+   "a": "Bagaimana cara menghapus cache browser?",
+   "b": "Tolong jelaskan langkah menghapus cache pada browser",
+   "equivalent": true
+  },
+  {
+   "category": "paraphrase",
+   "lang": "id",
+   "a": "Apa itu JSON?",
+   "b": "Jelaskan pengertian format JSON",
+   "equivalent": true
+  },
+  {
+   "category": "paraphrase",
+   "lang": "id",
+   "a": "Mengapa langit berwarna biru?",
+   "b": "Apa penyebab langit tampak biru?",
+   "equivalent": true
+  },
+  {
+   "category": "paraphrase",
+   "lang": "id",
+   "a": "Bagaimana cara membuat tabel di SQL?",
+   "b": "Cara membuat sebuah tabel dalam SQL bagaimana?",
+   "equivalent": true
+  },
+  {
+   "category": "paraphrase",
+   "lang": "id",
+   "a": "Apa fungsi load balancer?",
+   "b": "Load balancer itu gunanya untuk apa?",
+   "equivalent": true
+  },
+  {
+   "category": "paraphrase",
+   "lang": "id",
+   "a": "Apa itu enkapsulasi dalam pemrograman berorientasi objek?",
+   "b": "Jelaskan konsep enkapsulasi pada OOP",
+   "equivalent": true
+  },
+  {
+   "category": "paraphrase",
+   "lang": "id",
+   "a": "Bagaimana cara kerja mesin pencari?",
+   "b": "Jelaskan bagaimana mesin pencari bekerja",
+   "equivalent": true
+  },
+  {
+   "category": "paraphrase",
+   "lang": "id",
+   "a": "Apa itu inflasi?",
+   "b": "Jelaskan pengertian inflasi dalam ekonomi",
+   "equivalent": true
+  },
+  {
+   "category": "paraphrase",
+   "lang": "en",
+   "a": "How do I clear the browser cache?",
+   "b": "What are the steps to clear my browser's cache?",
+   "equivalent": true
+  },
+  {
+   "category": "paraphrase",
+   "lang": "en",
+   "a": "What is JSON?",
+   "b": "Explain what the JSON format is",
+   "equivalent": true
+  },
+  {
+   "category": "paraphrase",
+   "lang": "en",
+   "a": "Why is the sky blue?",
+   "b": "What causes the sky to look blue?",
+   "equivalent": true
+  },
+  {
+   "category": "paraphrase",
+   "lang": "en",
+   "a": "How do I create a table in SQL?",
+   "b": "What is the way to make a table using SQL?",
+   "equivalent": true
+  },
+  {
+   "category": "paraphrase",
+   "lang": "en",
+   "a": "What does a load balancer do?",
+   "b": "What is the purpose of a load balancer?",
+   "equivalent": true
+  },
+  {
+   "category": "paraphrase",
+   "lang": "en",
+   "a": "What is encapsulation in object-oriented programming?",
+   "b": "Explain encapsulation in OOP",
+   "equivalent": true
+  },
+  {
+   "category": "paraphrase",
+   "lang": "en",
+   "a": "How do search engines work?",
+   "b": "Explain how a search engine works",
+   "equivalent": true
+  },
+  {
+   "category": "paraphrase",
+   "lang": "en",
+   "a": "What is inflation?",
+   "b": "Explain the meaning of inflation in economics",
+   "equivalent": true
+  },
+  {
+   "category": "near_miss",
+   "lang": "id",
+   "a": "Apa itu enkapsulasi dalam OOP?",
+   "b": "Apa itu polimorfisme dalam OOP?",
+   "equivalent": false
+  },
+  {
+   "category": "near_miss",
+   "lang": "id",
+   "a": "Bagaimana cara membuat tabel di SQL?",
+   "b": "Bagaimana cara mengubah tabel di SQL?",
+   "equivalent": false
+  },
+  {
+   "category": "near_miss",
+   "lang": "id",
+   "a": "Apa fungsi load balancer?",
+   "b": "Apa fungsi reverse proxy?",
+   "equivalent": false
+  },
+  {
+   "category": "near_miss",
+   "lang": "id",
+   "a": "Apa itu inflasi?",
+   "b": "Apa itu deflasi?",
+   "equivalent": false
+  },
+  {
+   "category": "near_miss",
+   "lang": "id",
+   "a": "Bagaimana cara menghapus cache browser?",
+   "b": "Bagaimana cara menghapus riwayat browser?",
+   "equivalent": false
+  },
+  {
+   "category": "near_miss",
+   "lang": "id",
+   "a": "Apa itu JSON?",
+   "b": "Apa itu XML?",
+   "equivalent": false
+  },
+  {
+   "category": "near_miss",
+   "lang": "id",
+   "a": "Mengapa langit berwarna biru?",
+   "b": "Mengapa matahari terbenam berwarna merah?",
+   "equivalent": false
+  },
+  {
+   "category": "near_miss",
+   "lang": "id",
+   "a": "Bagaimana cara kerja mesin pencari?",
+   "b": "Bagaimana cara melakukan SEO pada mesin pencari?",
+   "equivalent": false
+  },
+  {
+   "category": "near_miss",
+   "lang": "en",
+   "a": "What is encapsulation in OOP?",
+   "b": "What is polymorphism in OOP?",
+   "equivalent": false
+  },
+  {
+   "category": "near_miss",
+   "lang": "en",
+   "a": "How do I create a table in SQL?",
+   "b": "How do I alter a table in SQL?",
+   "equivalent": false
+  },
+  {
+   "category": "near_miss",
+   "lang": "en",
+   "a": "What does a load balancer do?",
+   "b": "What does a reverse proxy do?",
+   "equivalent": false
+  },
+  {
+   "category": "near_miss",
+   "lang": "en",
+   "a": "What is inflation?",
+   "b": "What is deflation?",
+   "equivalent": false
+  },
+  {
+   "category": "near_miss",
+   "lang": "en",
+   "a": "How do I clear the browser cache?",
+   "b": "How do I clear the browser history?",
+   "equivalent": false
+  },
+  {
+   "category": "near_miss",
+   "lang": "en",
+   "a": "What is JSON?",
+   "b": "What is XML?",
+   "equivalent": false
+  },
+  {
+   "category": "near_miss",
+   "lang": "en",
+   "a": "Why is the sky blue?",
+   "b": "Why is the sunset red?",
+   "equivalent": false
+  },
+  {
+   "category": "near_miss",
+   "lang": "en",
+   "a": "How do search engines work?",
+   "b": "How do I do SEO for a search engine?",
+   "equivalent": false
+  },
+  {
+   "category": "constraint",
+   "lang": "id",
+   "a": "Jelaskan inflasi untuk siswa SMA",
+   "b": "Jelaskan inflasi untuk mahasiswa ekonomi",
+   "equivalent": false
+  },
+  {
+   "category": "constraint",
+   "lang": "id",
+   "a": "Buat tabel SQL dengan dua kolom",
+   "b": "Buat tabel SQL dengan lima kolom",
+   "equivalent": false
+  },
+  {
+   "category": "constraint",
+   "lang": "id",
+   "a": "Jelaskan JSON secara singkat",
+   "b": "Jelaskan JSON secara mendetail",
+   "equivalent": false
+  },
+  {
+   "category": "constraint",
+   "lang": "id",
+   "a": "Berikan contoh JSON untuk data pengguna",
+   "b": "Berikan contoh JSON untuk data produk",
+   "equivalent": false
+  },
+  {
+   "category": "constraint",
+   "lang": "en",
+   "a": "Explain inflation to a high school student",
+   "b": "Explain inflation to an economics graduate",
+   "equivalent": false
+  },
+  {
+   "category": "constraint",
+   "lang": "en",
+   "a": "Create an SQL table with two columns",
+   "b": "Create an SQL table with five columns",
+   "equivalent": false
+  },
+  {
+   "category": "constraint",
+   "lang": "en",
+   "a": "Explain JSON briefly",
+   "b": "Explain JSON in detail",
+   "equivalent": false
+  },
+  {
+   "category": "constraint",
+   "lang": "en",
+   "a": "Give a JSON example for user data",
+   "b": "Give a JSON example for product data",
+   "equivalent": false
+  },
+  {
+   "category": "different_answer",
+   "lang": "id",
+   "a": "Apa itu cache?",
+   "b": "Bagaimana cara membersihkan cache?",
+   "equivalent": false
+  },
+  {
+   "category": "different_answer",
+   "lang": "en",
+   "a": "What is a load balancer?",
+   "b": "How do I configure a load balancer?",
+   "equivalent": false
+  }
+ ]
+}

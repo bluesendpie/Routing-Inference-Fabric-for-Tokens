@@ -1,0 +1,6 @@
+/target
+.env
+*.gguf
+/models/
+/data/
+.claude/settings.local.json

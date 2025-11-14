@@ -1,0 +1,649 @@
+{
+ "description": "Dataset evaluasi semantic cache RIFT (Indonesia & Inggris). label=true berarti jawaban yang sama boleh dipakai ulang.",
+ "pairs": [
+  {
+   "category": "paraphrase",
+   "lang": "id",
+   "a": "Apa itu ownership di Rust?",
+   "b": "Jelaskan konsep ownership pada bahasa Rust",
+   "equivalent": true
+  },
+  {
+   "category": "paraphrase",
+   "lang": "id",
+   "a": "Bagaimana cara membuat container Docker?",
+   "b": "Cara membuat sebuah container Docker bagaimana ya?",
+   "equivalent": true
+  },
+  {
+   "category": "paraphrase",
+   "lang": "id",
+   "a": "Apa perbedaan TCP dan UDP?",
+   "b": "Bedanya TCP dengan UDP itu apa?",
+   "equivalent": true
+  },
+  {
+   "category": "paraphrase",
+   "lang": "id",
+   "a": "Bagaimana cara menginstal Rust di Windows?",
+   "b": "Tolong jelaskan langkah instalasi Rust pada Windows",
+   "equivalent": true
+  },
+  {
+   "category": "paraphrase",
+   "lang": "id",
+   "a": "Apa kegunaan Redis dalam sebuah aplikasi?",
+   "b": "Redis dipakai untuk apa di aplikasi?",
+   "equivalent": true
+  },
+  {
+   "category": "paraphrase",
+   "lang": "id",
+   "a": "Apa yang dimaksud dengan semantic cache?",
+   "b": "Jelaskan pengertian semantic cache",
+   "equivalent": true
+  },
+  {
+   "category": "paraphrase",
+   "lang": "id",
+   "a": "Bagaimana cara kerja HTTPS?",
+   "b": "Jelaskan cara kerja protokol HTTPS",
+   "equivalent": true
+  },
+  {
+   "category": "paraphrase",
+   "lang": "id",
+   "a": "Apa itu database vektor?",
+   "b": "Jelaskan apa yang dimaksud database vektor",
+   "equivalent": true
+  },
+  {
+   "category": "paraphrase",
+   "lang": "id",
+   "a": "Bagaimana cara membalik string di Python?",
+   "b": "Cara membalikkan sebuah string dengan Python",
+   "equivalent": true
+  },
+  {
+   "category": "paraphrase",
+   "lang": "id",
+   "a": "Apa itu API gateway?",
+   "b": "Jelaskan pengertian API gateway",
+   "equivalent": true
+  },
+  {
+   "category": "paraphrase",
+   "lang": "id",
+   "a": "Apa fungsi garbage collector?",
+   "b": "Garbage collector itu fungsinya apa?",
+   "equivalent": true
+  },
+  {
+   "category": "paraphrase",
+   "lang": "id",
+   "a": "Bagaimana cara membuat repository baru di Git?",
+   "b": "Langkah membuat repo Git yang baru apa saja?",
+   "equivalent": true
+  },
+  {
+   "category": "paraphrase",
+   "lang": "id",
+   "a": "Apa itu dependency injection?",
+   "b": "Jelaskan tentang dependency injection",
+   "equivalent": true
+  },
+  {
+   "category": "paraphrase",
+   "lang": "id",
+   "a": "Berapa ibu kota Indonesia?",
+   "b": "Apa nama ibu kota negara Indonesia?",
+   "equivalent": true
+  },
+  {
+   "category": "paraphrase",
+   "lang": "id",
+   "a": "Apa itu machine learning?",
+   "b": "Jelaskan pengertian machine learning",
+   "equivalent": true
+  },
+  {
+   "category": "paraphrase",
+   "lang": "en",
+   "a": "What is ownership in Rust?",
+   "b": "Explain the concept of ownership in the Rust language",
+   "equivalent": true
+  },
+  {
+   "category": "paraphrase",
+   "lang": "en",
+   "a": "How do I create a Docker container?",
+   "b": "What are the steps to create a Docker container?",
+   "equivalent": true
+  },
+  {
+   "category": "paraphrase",
+   "lang": "en",
+   "a": "What is the difference between TCP and UDP?",
+   "b": "How does TCP differ from UDP?",
+   "equivalent": true
+  },
+  {
+   "category": "paraphrase",
+   "lang": "en",
+   "a": "How do I install Rust on Windows?",
+   "b": "Please explain how to install Rust on Windows",
+   "equivalent": true
+  },
+  {
+   "category": "paraphrase",
+   "lang": "en",
+   "a": "What is Redis used for in an application?",
+   "b": "What do applications use Redis for?",
+   "equivalent": true
+  },
+  {
+   "category": "paraphrase",
+   "lang": "en",
+   "a": "What is a semantic cache?",
+   "b": "Explain what a semantic cache is",
+   "equivalent": true
+  },
+  {
+   "category": "paraphrase",
+   "lang": "en",
+   "a": "How does HTTPS work?",
+   "b": "Can you explain how the HTTPS protocol works?",
+   "equivalent": true
+  },
+  {
+   "category": "paraphrase",
+   "lang": "en",
+   "a": "What is a vector database?",
+   "b": "Explain what a vector database is",
+   "equivalent": true
+  },
+  {
+   "category": "paraphrase",
+   "lang": "en",
+   "a": "How do I reverse a string in Python?",
+   "b": "What is the way to reverse a string using Python?",
+   "equivalent": true
+  },
+  {
+   "category": "paraphrase",
+   "lang": "en",
+   "a": "What is an API gateway?",
+   "b": "Explain what an API gateway is",
+   "equivalent": true
+  },
+  {
+   "category": "paraphrase",
+   "lang": "en",
+   "a": "What does a garbage collector do?",
+   "b": "What is the purpose of a garbage collector?",
+   "equivalent": true
+  },
+  {
+   "category": "paraphrase",
+   "lang": "en",
+   "a": "How do I create a new Git repository?",
+   "b": "What are the steps to initialize a new Git repo?",
+   "equivalent": true
+  },
+  {
+   "category": "paraphrase",
+   "lang": "en",
+   "a": "What is dependency injection?",
+   "b": "Can you explain dependency injection?",
+   "equivalent": true
+  },
+  {
+   "category": "paraphrase",
+   "lang": "en",
+   "a": "What is the capital of Indonesia?",
+   "b": "Which city is the capital of Indonesia?",
+   "equivalent": true
+  },
+  {
+   "category": "paraphrase",
+   "lang": "en",
+   "a": "What is machine learning?",
+   "b": "Explain the idea of machine learning",
+   "equivalent": true
+  },
+  {
+   "category": "near_miss",
+   "lang": "id",
+   "a": "Apa itu ownership di Rust?",
+   "b": "Apa itu ownership di Swift?",
+   "equivalent": false
+  },
+  {
+   "category": "near_miss",
+   "lang": "id",
+   "a": "Bagaimana cara membuat container Docker?",
+   "b": "Bagaimana cara menghapus container Docker?",
+   "equivalent": false
+  },
+  {
+   "category": "near_miss",
+   "lang": "id",
+   "a": "Apa perbedaan TCP dan UDP?",
+   "b": "Apa perbedaan TCP dan HTTP?",
+   "equivalent": false
+  },
+  {
+   "category": "near_miss",
+   "lang": "id",
+   "a": "Bagaimana cara menginstal Rust di Windows?",
+   "b": "Bagaimana cara menginstal Rust di Linux?",
+   "equivalent": false
+  },
+  {
+   "category": "near_miss",
+   "lang": "id",
+   "a": "Apa kegunaan Redis?",
+   "b": "Apa kelemahan Redis?",
+   "equivalent": false
+  },
+  {
+   "category": "near_miss",
+   "lang": "id",
+   "a": "Bagaimana cara membalik string di Python?",
+   "b": "Bagaimana cara membalik list di Python?",
+   "equivalent": false
+  },
+  {
+   "category": "near_miss",
+   "lang": "id",
+   "a": "Apa itu API gateway?",
+   "b": "Apa itu API key?",
+   "equivalent": false
+  },
+  {
+   "category": "near_miss",
+   "lang": "id",
+   "a": "Bagaimana cara membuat repository baru di Git?",
+   "b": "Bagaimana cara menghapus repository di Git?",
+   "equivalent": false
+  },
+  {
+   "category": "near_miss",
+   "lang": "id",
+   "a": "Berapa ibu kota Indonesia?",
+   "b": "Berapa jumlah penduduk Indonesia?",
+   "equivalent": false
+  },
+  {
+   "category": "near_miss",
+   "lang": "id",
+   "a": "Apa itu machine learning?",
+   "b": "Apa itu deep learning?",
+   "equivalent": false
+  },
+  {
+   "category": "near_miss",
+   "lang": "id",
+   "a": "Cara mengurutkan array di JavaScript",
+   "b": "Cara menyaring array di JavaScript",
+   "equivalent": false
+  },
+  {
+   "category": "near_miss",
+   "lang": "id",
+   "a": "Bagaimana cara menyalakan fitur dark mode?",
+   "b": "Bagaimana cara mematikan fitur dark mode?",
+   "equivalent": false
+  },
+  {
+   "category": "near_miss",
+   "lang": "id",
+   "a": "Apa kelebihan bahasa Rust?",
+   "b": "Apa kekurangan bahasa Rust?",
+   "equivalent": false
+  },
+  {
+   "category": "near_miss",
+   "lang": "id",
+   "a": "Bagaimana cara mengenkripsi file?",
+   "b": "Bagaimana cara mendekripsi file?",
+   "equivalent": false
+  },
+  {
+   "category": "near_miss",
+   "lang": "id",
+   "a": "Apa itu proses di sistem operasi?",
+   "b": "Apa itu thread di sistem operasi?",
+   "equivalent": false
+  },
+  {
+   "category": "near_miss",
+   "lang": "id",
+   "a": "Apa arti kata 'cache' dalam komputer?",
+   "b": "Apa arti kata 'cookie' dalam komputer?",
+   "equivalent": false
+  },
+  {
+   "category": "near_miss",
+   "lang": "en",
+   "a": "What is ownership in Rust?",
+   "b": "What is ownership in Swift?",
+   "equivalent": false
+  },
+  {
+   "category": "near_miss",
+   "lang": "en",
+   "a": "How do I create a Docker container?",
+   "b": "How do I delete a Docker container?",
+   "equivalent": false
+  },
+  {
+   "category": "near_miss",
+   "lang": "en",
+   "a": "What is the difference between TCP and UDP?",
+   "b": "What is the difference between TCP and HTTP?",
+   "equivalent": false
+  },
+  {
+   "category": "near_miss",
+   "lang": "en",
+   "a": "How do I install Rust on Windows?",
+   "b": "How do I install Rust on Linux?",
+   "equivalent": false
+  },
+  {
+   "category": "near_miss",
+   "lang": "en",
+   "a": "What are the advantages of Redis?",
+   "b": "What are the disadvantages of Redis?",
+   "equivalent": false
+  },
+  {
+   "category": "near_miss",
+   "lang": "en",
+   "a": "How do I reverse a string in Python?",
+   "b": "How do I reverse a list in Python?",
+   "equivalent": false
+  },
+  {
+   "category": "near_miss",
+   "lang": "en",
+   "a": "What is an API gateway?",
+   "b": "What is an API key?",
+   "equivalent": false
+  },
+  {
+   "category": "near_miss",
+   "lang": "en",
+   "a": "How do I create a new Git repository?",
+   "b": "How do I delete a Git repository?",
+   "equivalent": false
+  },
+  {
+   "category": "near_miss",
+   "lang": "en",
+   "a": "What is the capital of Indonesia?",
+   "b": "What is the population of Indonesia?",
+   "equivalent": false
+  },
+  {
+   "category": "near_miss",
+   "lang": "en",
+   "a": "What is machine learning?",
+   "b": "What is deep learning?",
+   "equivalent": false
+  },
+  {
+   "category": "near_miss",
+   "lang": "en",
+   "a": "How do I sort an array in JavaScript?",
+   "b": "How do I filter an array in JavaScript?",
+   "equivalent": false
+  },
+  {
+   "category": "near_miss",
+   "lang": "en",
+   "a": "How do I enable dark mode?",
+   "b": "How do I disable dark mode?",
+   "equivalent": false
+  },
+  {
+   "category": "near_miss",
+   "lang": "en",
+   "a": "What are the strengths of Rust?",
+   "b": "What are the weaknesses of Rust?",
+   "equivalent": false
+  },
+  {
+   "category": "near_miss",
+   "lang": "en",
+   "a": "How do I encrypt a file?",
+   "b": "How do I decrypt a file?",
+   "equivalent": false
+  },
+  {
+   "category": "near_miss",
+   "lang": "en",
+   "a": "What is a process in an operating system?",
+   "b": "What is a thread in an operating system?",
+   "equivalent": false
+  },
+  {
+   "category": "near_miss",
+   "lang": "en",
+   "a": "What does the word cache mean in computing?",
+   "b": "What does the word cookie mean in computing?",
+   "equivalent": false
+  },
+  {
+   "category": "constraint",
+   "lang": "id",
+   "a": "Jelaskan ownership di Rust untuk pemula",
+   "b": "Jelaskan ownership di Rust untuk programmer berpengalaman",
+   "equivalent": false
+  },
+  {
+   "category": "constraint",
+   "lang": "id",
+   "a": "Ringkas sejarah internet dalam 3 kalimat",
+   "b": "Ringkas sejarah internet dalam 10 paragraf",
+   "equivalent": false
+  },
+  {
+   "category": "constraint",
+   "lang": "id",
+   "a": "Berikan contoh kode Rust untuk membaca file",
+   "b": "Berikan contoh kode Rust untuk menulis file",
+   "equivalent": false
+  },
+  {
+   "category": "constraint",
+   "lang": "id",
+   "a": "Jelaskan Docker dengan bahasa formal",
+   "b": "Jelaskan Docker dengan gaya santai untuk anak SMP",
+   "equivalent": false
+  },
+  {
+   "category": "constraint",
+   "lang": "id",
+   "a": "Buat query SQL untuk mengambil 10 data teratas",
+   "b": "Buat query SQL untuk mengambil 100 data teratas",
+   "equivalent": false
+  },
+  {
+   "category": "constraint",
+   "lang": "id",
+   "a": "Terjemahkan 'selamat pagi' ke bahasa Inggris",
+   "b": "Terjemahkan 'selamat pagi' ke bahasa Jepang",
+   "equivalent": false
+  },
+  {
+   "category": "constraint",
+   "lang": "id",
+   "a": "Hitung 12 dikali 12",
+   "b": "Hitung 12 dikali 13",
+   "equivalent": false
+  },
+  {
+   "category": "constraint",
+   "lang": "id",
+   "a": "Buat jadwal belajar 1 minggu untuk ujian",
+   "b": "Buat jadwal belajar 1 bulan untuk ujian",
+   "equivalent": false
+  },
+  {
+   "category": "constraint",
+   "lang": "id",
+   "a": "Tulis fungsi Python untuk bilangan prima",
+   "b": "Tulis fungsi Rust untuk bilangan prima",
+   "equivalent": false
+  },
+  {
+   "category": "constraint",
+   "lang": "id",
+   "a": "Berikan resep nasi goreng tanpa telur",
+   "b": "Berikan resep nasi goreng dengan telur",
+   "equivalent": false
+  },
+  {
+   "category": "constraint",
+   "lang": "en",
+   "a": "Explain ownership in Rust for beginners",
+   "b": "Explain ownership in Rust for experienced programmers",
+   "equivalent": false
+  },
+  {
+   "category": "constraint",
+   "lang": "en",
+   "a": "Summarize the history of the internet in 3 sentences",
+   "b": "Summarize the history of the internet in 10 paragraphs",
+   "equivalent": false
+  },
+  {
+   "category": "constraint",
+   "lang": "en",
+   "a": "Give a Rust code example that reads a file",
+   "b": "Give a Rust code example that writes a file",
+   "equivalent": false
+  },
+  {
+   "category": "constraint",
+   "lang": "en",
+   "a": "Explain Docker in a formal tone",
+   "b": "Explain Docker in a casual tone for teenagers",
+   "equivalent": false
+  },
+  {
+   "category": "constraint",
+   "lang": "en",
+   "a": "Write a SQL query to fetch the top 10 rows",
+   "b": "Write a SQL query to fetch the top 100 rows",
+   "equivalent": false
+  },
+  {
+   "category": "constraint",
+   "lang": "en",
+   "a": "Translate 'good morning' into Indonesian",
+   "b": "Translate 'good morning' into Japanese",
+   "equivalent": false
+  },
+  {
+   "category": "constraint",
+   "lang": "en",
+   "a": "Calculate 12 times 12",
+   "b": "Calculate 12 times 13",
+   "equivalent": false
+  },
+  {
+   "category": "constraint",
+   "lang": "en",
+   "a": "Create a 1 week study plan for the exam",
+   "b": "Create a 1 month study plan for the exam",
+   "equivalent": false
+  },
+  {
+   "category": "constraint",
+   "lang": "en",
+   "a": "Write a Python function for prime numbers",
+   "b": "Write a Rust function for prime numbers",
+   "equivalent": false
+  },
+  {
+   "category": "constraint",
+   "lang": "en",
+   "a": "Give me a fried rice recipe without eggs",
+   "b": "Give me a fried rice recipe with eggs",
+   "equivalent": false
+  },
+  {
+   "category": "different_answer",
+   "lang": "id",
+   "a": "Apa itu Kubernetes?",
+   "b": "Mengapa perusahaan memakai Kubernetes?",
+   "equivalent": false
+  },
+  {
+   "category": "different_answer",
+   "lang": "id",
+   "a": "Apa itu Redis?",
+   "b": "Bagaimana cara menginstal Redis?",
+   "equivalent": false
+  },
+  {
+   "category": "different_answer",
+   "lang": "id",
+   "a": "Apa itu Rust?",
+   "b": "Siapa yang membuat Rust?",
+   "equivalent": false
+  },
+  {
+   "category": "different_answer",
+   "lang": "id",
+   "a": "Apa itu blockchain?",
+   "b": "Apa risiko blockchain?",
+   "equivalent": false
+  },
+  {
+   "category": "different_answer",
+   "lang": "id",
+   "a": "Apa itu Git?",
+   "b": "Apa saja perintah dasar Git?",
+   "equivalent": false
+  },
+  {
+   "category": "different_answer",
+   "lang": "en",
+   "a": "What is Kubernetes?",
+   "b": "Why do companies use Kubernetes?",
+   "equivalent": false
+  },
+  {
+   "category": "different_answer",
+   "lang": "en",
+   "a": "What is Redis?",
+   "b": "How do I install Redis?",
+   "equivalent": false
+  },
+  {
+   "category": "different_answer",
+   "lang": "en",
+   "a": "What is Rust?",
+   "b": "Who created Rust?",
+   "equivalent": false
+  },
+  {
+   "category": "different_answer",
+   "lang": "en",
+   "a": "What is blockchain?",
+   "b": "What are the risks of blockchain?",
+   "equivalent": false
+  },
+  {
+   "category": "different_answer",
+   "lang": "en",
+   "a": "What is Git?",
+   "b": "What are the basic Git commands?",
+   "equivalent": false
+  }
+ ]
+}
