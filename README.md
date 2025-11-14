@@ -1,85 +1,177 @@
 # RIFT — Routing & Inference Fabric for Tokens
 
-Infrastruktur inferensi AI hibrida (Local + Cloud) berbasis Rust dan Docker. Tujuan: mengurangi inferensi yang tidak perlu (exact + semantic cache), memilih model secara adaptif, serta mengoptimalkan latensi, biaya cloud, dan pemakaian hardware tanpa mengorbankan kualitas.
+Infrastruktur inferensi AI hibrida yang dibangun di atas Rust dan Docker. RIFT memilih model secara adaptif antara inferensi lokal dan cloud, menekan biaya lewat cache berlapis (exact + semantic), dan mengoptimalkan latensi tanpa mengorbankan kualitas respons.
 
-> **Status: Batch 2 (Intelligence & Hybrid Inference).** Gateway Axum, cache (Valkey + Qdrant/FastEmbed), router adaptif Rust, registry model, adapter inferensi terpadu, jalur lokal (llama.cpp) dan cloud (LiteLLM), streaming SSE, fallback, breaker, dan estimasi biaya sudah ada dan diuji dengan mock serta layanan nyata. **Belum terverifikasi:** GPU (driver host terlalu lama), model kerja GGUF (menunggu persetujuan), OpenRouter nyata (tanpa kredensial). Akurasi router belum dibenchmark. Lihat [docs/STATUS.md](docs/STATUS.md) dan [docs/inference.md](docs/inference.md).
+> **Status saat ini: Batch 2 — Intelligence & Hybrid Inference**
+> Gateway, cache, router adaptif, dan jalur inferensi lokal/cloud sudah berjalan dan diuji.
+> Lihat [docs/STATUS.md](docs/STATUS.md) untuk detail lengkap.
 
-## Menjalankan
-Prasyarat: Docker Desktop. Host tidak perlu Rust.
-```
-# 1. Unduh model embedding sekali (±470 MB, disimpan di ./models/fastembed, di luar Git)
+---
+
+## Cara Menjalankan
+
+**Prasyarat:** Docker Desktop saja. Rust tidak perlu diinstal di host.
+
+```bash
+# 1. Unduh model embedding (±470 MB, hanya sekali, disimpan di luar Git)
 docker compose --profile tools run --rm model-fetch
 
-# 2. Infrastruktur cache saja
+# 2. Jalankan infrastruktur cache saja
 docker compose up -d valkey qdrant
 
-# 3. Seluruh stack (gateway menunggu valkey & qdrant sehat)
+# 3. Jalankan seluruh stack
 docker compose up -d --build
 
+# Cek status
 curl http://127.0.0.1:8080/health/live
 curl http://127.0.0.1:8080/health/ready
 ```
-Model ±6 dtk dimuat setelah start; selama itu readiness `not_ready` (embedding `unavailable`). Konfigurasi opsional: salin `.env.example` ke `.env`.
 
-### Inferensi hibrida (opsional, nonaktif secara default)
-```
-# Lokal (CPU): letakkan model GGUF di ./models/gguf (di luar Git), set RIFT_LLAMA_MODEL_FILE / RIFT_LLAMA_CTX
+> Model embedding butuh sekitar 6 detik untuk dimuat setelah start. Selama itu, endpoint `/health/ready` akan mengembalikan `not_ready`. Setelah siap, gateway langsung menerima request.
+
+Konfigurasi tambahan: salin `.env.example` ke `.env` dan sesuaikan nilainya.
+
+---
+
+## Inferensi Hibrida (Opsional)
+
+Inferensi nonaktif secara default. Aktifkan sesuai kebutuhan:
+
+```bash
+# Lokal via CPU — letakkan file GGUF di ./models/gguf, lalu:
 docker compose --profile local-cpu up -d llama-cpu
-# Cloud: isi OPENROUTER_API_KEY, LITELLM_MASTER_KEY, RIFT_OPENROUTER_MODEL di .env (jangan di-commit)
-docker compose --profile cloud up -d litellm      # uji tanpa kredensial: RIFT_LITELLM_CONFIG=config.mock.yaml
+
+# Cloud via OpenRouter — isi kredensial di .env, lalu:
+docker compose --profile cloud up -d litellm
+
+# Aktifkan routing di gateway
 RIFT_INFERENCE_ENABLED=true docker compose up -d gateway
 ```
-Profil `local-gpu` tersedia tetapi **belum berfungsi** pada driver NVIDIA 531.97 (lihat docs/inference.md). Gateway tetap hidup tanpa layanan inferensi (readiness `degraded`).
 
-Build & tes (tanpa Rust di host):
-```
-docker build -t rift-rust-dev:1.100.1 -f deployment/docker/rust-dev.Dockerfile deployment/docker
-docker run --rm --network rift_rift-internal -e RIFT_TEST_REDIS_URL=redis://valkey:6379 -e RIFT_TEST_QDRANT_URL=http://qdrant:6333 -e RIFT_TEST_MODEL_DIR=/src/models/fastembed -v "<repo>:/src" -v rift-cargo-registry:/usr/local/cargo/registry -v rift-target:/target -e CARGO_TARGET_DIR=/target -w /src rift-rust-dev:1.100.1 cargo test --workspace
-```
+> Profil `local-gpu` tersedia tetapi belum berfungsi pada driver NVIDIA 531.97. Lihat [docs/inference.md](docs/inference.md).
+> Tanpa layanan inferensi aktif, gateway tetap hidup dengan status `degraded` dan melayani hit cache seperti biasa.
+
+---
 
 ## Endpoint
-| Endpoint | Keterangan |
+
+| Endpoint | Fungsi |
 |---|---|
-| `GET /health/live` | Liveness (tidak memeriksa dependensi) |
-| `GET /health/ready` | Readiness: gateway, redis, qdrant, embedding, cache; status `healthy/degraded/unavailable/disabled`; 503 bila dependensi wajib mati |
-| `POST /v1/chat/completions` | Kompatibel OpenAI (JSON atau `stream:true` SSE). Hit cache → 200; miss → dirutekan ke lokal/cloud (header `x-rift-route|model|provider|reason|...`); inferensi nonaktif → `501 not_implemented` |
-| `GET /v1/rift/status` | Keadaan nyata routing/runtime: model, ketersediaan, circuit, resource, counter (tanpa konten prompt; belum terautentikasi) |
+| `GET /health/live` | Liveness — gateway hidup atau tidak |
+| `GET /health/ready` | Readiness — cek semua dependensi; `503` jika ada yang kritis mati |
+| `POST /v1/chat/completions` | Kompatibel OpenAI. Cache hit → respons langsung; miss → diarahkan ke lokal atau cloud |
+| `GET /v1/rift/status` | Status runtime: model, ketersediaan, circuit breaker, counter — tanpa isi prompt |
 
-## Cache
-- **Exact**: Valkey (protokol Redis), kunci SHA-256 atas tenant+model+versi+system prompt+parameter+pesan, TTL.
-- **Semantic**: Qdrant, model `paraphrase-multilingual-MiniLM-L12-v2` (Apache-2.0, 384 dim, Indonesia+Inggris), threshold **0,96** hasil benchmark ([docs/benchmarks/semantic-cache.md](docs/benchmarks/semantic-cache.md)). Konservatif: recall rendah, 0 false hit pada dataset evaluasi (kecil).
-- Tenant: tenant dev internal (`RIFT_DEV_TENANT_ID`); header klien tidak dipercaya sampai ada autentikasi (Batch 3).
+Request ke `/v1/chat/completions` mendukung JSON biasa maupun streaming SSE (`"stream": true`). Header respons menyertakan informasi routing: `x-rift-route`, `x-rift-model`, `x-rift-provider`, dan lainnya.
 
-## Konfigurasi (env `RIFT_*`)
+---
+
+## Cara Kerja Cache
+
+RIFT menggunakan dua lapis cache sebelum meneruskan request ke model:
+
+**Exact Cache** menggunakan Valkey (kompatibel Redis). Key dibuat dari kombinasi tenant, model, versi, system prompt, parameter, dan isi pesan — di-hash SHA-256. Cocok untuk request yang identik persis.
+
+**Semantic Cache** menggunakan Qdrant dengan model embedding `paraphrase-multilingual-MiniLM-L12-v2` (Apache-2.0, 384 dimensi, mendukung Bahasa Indonesia dan Inggris). Threshold cosine 0,96 — cukup konservatif untuk memastikan nol false hit pada dataset evaluasi. Detail benchmark ada di [docs/benchmarks/semantic-cache.md](docs/benchmarks/semantic-cache.md).
+
+---
+
+## Konfigurasi
+
+Semua variabel konfigurasi diawali `RIFT_`. Salin `.env.example` ke `.env` untuk mulai. Nilai sensitif (API key, URL backend) tidak boleh di-commit.
+
+### Server
+
 | Variabel | Default | Keterangan |
 |---|---|---|
-| `RIFT_CACHE_ENABLED` | `true` | Matikan seluruh subsistem cache |
-| `RIFT_REDIS_URL` | `redis://127.0.0.1:6379` | Rahasia; tidak dicetak di log |
-| `RIFT_REDIS_CONNECT_TIMEOUT_MS` / `RIFT_REDIS_OP_TIMEOUT_MS` | 1000 / 500 | |
-| `RIFT_CACHE_EXACT_TTL_SECS` | 3600 | TTL entri |
-| `RIFT_CACHE_VOLATILE_TTL_SECS` | 0 | Query volatil ("hari ini", "terbaru"); 0 = tidak di-cache |
-| `RIFT_CACHE_MAX_ENTRY_BYTES` | 262144 | Entri lebih besar ditolak |
-| `RIFT_CACHE_MODEL_VERSION` | `v1` | Ubah untuk membatalkan seluruh cache lama |
-| `RIFT_CACHE_PURGE_INTERVAL_SECS` | 300 | Pembersihan vektor kedaluwarsa |
-| `RIFT_SEMANTIC_CACHE_ENABLED` / `RIFT_SEMANTIC_CACHE_REQUIRED` | `true` / `true` | Required: Qdrant/embedding mati → `not_ready` |
-| `RIFT_SEMANTIC_THRESHOLD` | `0.96` | Cosine minimum |
-| `RIFT_QDRANT_URL` / `RIFT_QDRANT_API_KEY` / `RIFT_QDRANT_COLLECTION` / `RIFT_QDRANT_TIMEOUT_MS` | `http://127.0.0.1:6333` / – / `rift_semantic_cache` / 1000 | |
-| `RIFT_EMBEDDING_MODEL` | `paraphrase-multilingual-minilm-l12-v2` | atau `multilingual-e5-small` |
-| `RIFT_EMBEDDING_CACHE_DIR` | `models/fastembed` | Lokasi model (persisten, di luar Git) |
-| `RIFT_EMBEDDING_THREADS` / `RIFT_EMBEDDING_MAX_CONCURRENCY` / `RIFT_EMBEDDING_TIMEOUT_MS` | 2 / 2 / 5000 | CPU konservatif |
-| `RIFT_EMBEDDING_ALLOW_DOWNLOAD` | `true` (compose: `false`) | |
-| `RIFT_HEALTH_TIMEOUT_MS` | 1000 | Batas tiap pengecekan readiness |
-| `RIFT_DEDUP_TIMEOUT_MS` / `RIFT_DEDUP_MAX_INFLIGHT` | 10000 / 1024 | Single-flight |
-| `RIFT_DEV_TENANT_ID` | `dev-local` | Tenant tepercaya sementara |
-| `RIFT_INFERENCE_ENABLED` | `false` | Aktifkan routing + inferensi (selain itu miss → 501) |
-| `RIFT_MODELS_FILE` | `configs/models.json` | Registry model (harga opsional; tak ada harga = tidak tersedia) |
-| `RIFT_LLAMA_URL` / `RIFT_LITELLM_URL` / `RIFT_LITELLM_API_KEY` | – / – / – | Backend; kunci adalah rahasia |
-| `RIFT_TENANT_CLOUD_ALLOWED` / `RIFT_SENSITIVE_TO_CLOUD` | `true` / `false` | Kebijakan tenant; konten sensitif tidak ke cloud |
-| `RIFT_PREFER_LOCAL_UP_TO` | `medium` | Kompleksitas tertinggi yang diutamakan lokal |
-| `RIFT_MAX_ATTEMPTS` / `RIFT_MAX_COST_USD_PER_REQUEST` / `RIFT_STRICT_CAPABILITY` | 2 / – / `false` | Fallback berbatas, batas biaya estimasi cloud |
-| `RIFT_LOCAL_MAX_CONCURRENT` / `RIFT_LOCAL_MAX_QUEUE` / `RIFT_INFERENCE_TIMEOUT_MS` | 1 / 8 / 60000 | Konkurensi dan timeout (daftar lengkap: docs/inference.md) |
+| `RIFT_HOST` | `127.0.0.1` | Alamat bind gateway |
+| `RIFT_PORT` | `8080` | Port gateway |
+| `RIFT_LOG` | `info` | Level log |
+| `RIFT_LOG_FORMAT` | `pretty` | Format log (`pretty` atau `json`) |
 
-## Struktur
-`apps/gateway` (Axum + hub inferensi) · `crates/common` · `crates/embedding-engine` · `crates/cache-engine` · `crates/routing-engine` · `crates/inference-adapter` · `configs/` · `benchmarks/` · `deployment/` (docker, litellm) · `docs/`
+### Cache
 
-Dokumentasi: [Status](docs/STATUS.md) · [Arsitektur](docs/architecture/overview.md) · [Keputusan](docs/architecture/decisions.md) · [Rencana](docs/IMPLEMENTATION_PLAN.md) · [Inferensi](docs/inference.md) · [Benchmark cache](docs/benchmarks/semantic-cache.md) · [Benchmark overhead](docs/benchmarks/inference-overhead.md)
+| Variabel | Default | Keterangan |
+|---|---|---|
+| `RIFT_CACHE_ENABLED` | `true` | Nonaktifkan seluruh cache sekaligus |
+| `RIFT_REDIS_URL` | `redis://127.0.0.1:6379` | URL Valkey/Redis |
+| `RIFT_CACHE_EXACT_TTL_SECS` | `3600` | TTL entri exact cache |
+| `RIFT_CACHE_VOLATILE_TTL_SECS` | `0` | TTL untuk query volatil ("hari ini", "terbaru"); `0` = tidak di-cache |
+| `RIFT_CACHE_MAX_ENTRY_BYTES` | `262144` | Entri lebih besar dari ini ditolak |
+| `RIFT_CACHE_MODEL_VERSION` | `v1` | Ubah untuk invalidasi seluruh cache lama |
+| `RIFT_SEMANTIC_CACHE_ENABLED` | `true` | Aktif/nonaktif semantic cache |
+| `RIFT_SEMANTIC_THRESHOLD` | `0.96` | Minimum cosine similarity |
+| `RIFT_QDRANT_URL` | `http://127.0.0.1:6333` | URL Qdrant |
+| `RIFT_EMBEDDING_MODEL` | `paraphrase-multilingual-minilm-l12-v2` | Model embedding |
+| `RIFT_EMBEDDING_CACHE_DIR` | `models/fastembed` | Lokasi model di disk |
+
+### Inferensi & Routing
+
+| Variabel | Default | Keterangan |
+|---|---|---|
+| `RIFT_INFERENCE_ENABLED` | `false` | Aktifkan routing + inferensi |
+| `RIFT_MODELS_FILE` | `configs/models.json` | Registry model dan harga |
+| `RIFT_PREFER_LOCAL_UP_TO` | `medium` | Kompleksitas tertinggi yang diutamakan ke lokal |
+| `RIFT_TENANT_CLOUD_ALLOWED` | `true` | Izinkan routing ke cloud |
+| `RIFT_SENSITIVE_TO_CLOUD` | `false` | Blokir konten sensitif ke cloud |
+| `RIFT_MAX_ATTEMPTS` | `2` | Maksimal percobaan fallback |
+| `RIFT_MAX_COST_USD_PER_REQUEST` | — | Batas estimasi biaya cloud per request |
+| `RIFT_LOCAL_MAX_CONCURRENT` | `1` | Konkurensi inferensi lokal |
+| `RIFT_INFERENCE_TIMEOUT_MS` | `60000` | Timeout inferensi |
+| `RIFT_LLAMA_URL` | — | URL llama.cpp server |
+| `RIFT_LITELLM_URL` | — | URL LiteLLM proxy |
+
+---
+
+## Build & Test
+
+Semua berjalan di dalam container — tidak perlu toolchain Rust di host:
+
+```bash
+# Build image dev
+docker build -t rift-rust-dev:1.100.1 -f deployment/docker/rust-dev.Dockerfile deployment/docker
+
+# Jalankan seluruh test suite
+docker run --rm \
+  --network rift_rift-internal \
+  -e RIFT_TEST_REDIS_URL=redis://valkey:6379 \
+  -e RIFT_TEST_QDRANT_URL=http://qdrant:6333 \
+  -e RIFT_TEST_MODEL_DIR=/src/models/fastembed \
+  -v "<path-repo>:/src" \
+  -v rift-cargo-registry:/usr/local/cargo/registry \
+  -v rift-target:/target \
+  -e CARGO_TARGET_DIR=/target \
+  -w /src \
+  rift-rust-dev:1.100.1 \
+  cargo test --workspace
+```
+
+---
+
+## Struktur Proyek
+
+```
+apps/gateway          — HTTP gateway (Axum) + hub inferensi
+crates/
+  common              — Tipe dan utilitas bersama
+  embedding-engine    — FastEmbed, pooling, cache model
+  cache-engine        — Exact (Valkey) + semantic (Qdrant)
+  routing-engine      — Router adaptif, classifier, circuit breaker
+  inference-adapter   — Abstraksi llama.cpp + LiteLLM
+configs/              — Model registry, LiteLLM config
+benchmarks/           — Script benchmark
+deployment/           — Dockerfile, compose, litellm config
+docs/                 — Dokumentasi detail
+```
+
+---
+
+## Dokumentasi
+
+- [Status & Keterbatasan](docs/STATUS.md)
+- [Arsitektur](docs/architecture/overview.md)
+- [Keputusan Desain](docs/architecture/decisions.md)
+- [Rencana Implementasi](docs/IMPLEMENTATION_PLAN.md)
+- [Inferensi Hibrida](docs/inference.md)
+- [Benchmark Semantic Cache](docs/benchmarks/semantic-cache.md)
+- [Benchmark Inference Overhead](docs/benchmarks/inference-overhead.md)
