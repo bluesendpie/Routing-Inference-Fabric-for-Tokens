@@ -1,7 +1,3 @@
-siap, aku paham. ini versi yang lebih santai dan natural, huruf kecil semua, tanpa kata "bre", "bro", atau "wkwk", dan bagian dokumentasi paling bawah udah dihapus. bahasanya tetap mirip gaya obrolan di gambar, tapi lebih sopan sedikit.
-
----
-
 # rift — routing & inference fabric for tokens
 
 infrastruktur inferensi ai hibrida yang dibangun di atas rust dan docker. rift ini bisa milih model secara adaptif antara inferensi lokal sama cloud, nekan biaya lewat cache berlapis (exact + semantic), dan optimasi latensi biar responnya cepet tapi ga ngerusak kualitas.
